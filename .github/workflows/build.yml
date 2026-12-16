@@ -4,28 +4,37 @@ on:
   push:
   workflow_dispatch:
 
+env:
+  GEODE_SDK_REPO: https://github.com/geode-sdk/geode.git
+  NDK_VERSION: r26d
+
 jobs:
-  build:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-
+  windows:
+    runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Build Geode mod
-        uses: geode-sdk/build-geode-mod@main
-        with:
-          combine: true
+      - name: Clone Geode SDK
+        run: git clone --depth 1 ${{ env.GEODE_SDK_REPO }} $env:GITHUB_WORKSPACE/geode-sdk
 
-      - name: Upload .geode file
-        uses: actions/upload-artifact@v4
+      - name: Build
+        env:
+          GEODE_SDK: ${{ github.workspace }}/geode-sdk
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: thumbs-up-${{ matrix.os }}
-          path: |
-            build/*.geode
-            build/**/*.geode
+          name: thumbs-up-windows
+          path: build/**/*.geode
           if-no-files-found: warn
+
+  android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
