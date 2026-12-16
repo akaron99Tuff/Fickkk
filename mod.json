@@ -1,0 +1,9 @@
+{
+  "geode": "4.0.0",
+  "id": "akaron99.thumbs_up",
+  "name": "Thumbs Up",
+  "version": "1.0.0",
+  "developer": "akaron99",
+  "description": "Adds a thumbs up button to the main menu. Click it to show a big thumbs up and the credits.",
+  "tags": ["misc", "ui"]
+}
