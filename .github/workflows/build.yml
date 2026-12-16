@@ -1,40 +1,37 @@
-name: Build Geode Mod
+name: Build Android 64-bit
 
 on:
   push:
   workflow_dispatch:
 
-env:
-  GEODE_SDK_REPO: https://github.com/geode-sdk/geode.git
-  NDK_VERSION: r26d
-
 jobs:
-  windows:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Clone Geode SDK
-        run: git clone --depth 1 ${{ env.GEODE_SDK_REPO }} $env:GITHUB_WORKSPACE/geode-sdk
-
-      - name: Build
-        env:
-          GEODE_SDK: ${{ github.workspace }}/geode-sdk
-        run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --config Release
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: thumbs-up-windows
-          path: build/**/*.geode
-          if-no-files-found: warn
-
   android-arm64:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Android NDK
+        id: setup-ndk
         uses: nttld/setup-ndk@v1
         with:
+          ndk-version: r26d
+          local-cache: true
+
+      - name: Install Geode CLI
+        run: |
+          curl -L -o geode.zip https://github.com/geode-sdk/cli/releases/latest/download/geode-linux.zip
+          unzip geode.zip -d geode-cli
+          chmod +x geode-cli/geode
+          echo "$GITHUB_WORKSPACE/geode-cli" >> $GITHUB_PATH
+
+      - name: Build for Android 64-bit
+        env:
+          ANDROID_NDK: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          ./geode-cli/geode build --platform android64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thumbs-up-android-64bit
+          path: "**/*.geode"
+          if-no-files-found: warn
