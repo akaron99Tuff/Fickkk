@@ -1,0 +1,31 @@
+name: Build Geode Mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Geode mod
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: true
+
+      - name: Upload .geode file
+        uses: actions/upload-artifact@v4
+        with:
+          name: thumbs-up-${{ matrix.os }}
+          path: |
+            build/*.geode
+            build/**/*.geode
+          if-no-files-found: warn
