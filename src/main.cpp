@@ -37,7 +37,7 @@ class $modify(ThumbsUpMenuLayer, MenuLayer) {
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         auto scene = CCDirector::sharedDirector()->getRunningScene();
 
-        // Root of the popup. Its dark background covers the screen.
+        // Popup root with a dark background covering the screen.
         auto popup = CCLayerColor::create(ccc4(0, 0, 0, 180));
         popup->setID("thumbs-up-popup");
         scene->addChild(popup, 1000);
@@ -53,18 +53,19 @@ class $modify(ThumbsUpMenuLayer, MenuLayer) {
             popup->addChild(big);
         }
 
-        // Credits
+        // Title
         auto title = CCLabelBMFont::create("Thumbs Up", "bigFont.fnt");
         title->setScale(0.6f);
         title->setPosition({winSize.width / 2, winSize.height / 2 + 120.f});
         popup->addChild(title);
 
+        // Credits
         auto credits = CCLabelBMFont::create("Credits: akaron99", "goldFont.fnt");
         credits->setScale(0.6f);
         credits->setPosition({winSize.width / 2, winSize.height / 2 - 80.f});
         popup->addChild(credits);
 
-        // Close button. Its parent is a menu, and that menu's parent is the popup.
+        // Close button (its parent is a menu, and that menu's parent is the popup)
         auto closeSpr = ButtonSprite::create("Close");
         auto closeBtn = CCMenuItemSpriteExtra::create(
             closeSpr, this, menu_selector(ThumbsUpMenuLayer::onThumbsUpClose)
