@@ -22,9 +22,16 @@ jobs:
           sdk: latest
           target: Android64
 
-      - name: Upload .geode file
-        uses: actions/upload-artifact@v4
+      - name: Find the .geode file
+        id: find
+        run: |
+          FILE=$(find "${{ steps.build.outputs.build-output }}" . -name "*.geode" -type f 2>/dev/null | head -n 1)
+          echo "Found: $FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload .geode file (unzipped)
+        uses: actions/upload-artifact@v7
         with:
-          name: thumbs-up-android-64bit
-          path: ${{ steps.build.outputs.build-output }}
+          path: ${{ steps.find.outputs.file }}
+          archive: false
           if-no-files-found: error
